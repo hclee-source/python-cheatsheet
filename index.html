@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>데이터 분석 파이썬 스니펫 · 암기 노트</title>
+<style>
+  :root{
+    --ink:#1a1d21;
+    --muted:#6b7280;
+    --line:#e3e6ea;
+    --paper:#ffffff;
+    --wash:#f6f7f9;
+    --accent:#2b6cb0;
+    --accent-soft:#eaf1f8;
+    --code-bg:#1e2229;
+    --code-ink:#e6e9ef;
+    --key:#7cc7ff;
+    --str:#a6e3a1;
+    --com:#7d8590;
+    --fn:#f2c98a;
+    --num:#f2a6c2;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;
+    color:var(--ink);
+    background:var(--wash);
+    line-height:1.6;
+    word-break:keep-all;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+  header{
+    background:var(--paper);
+    border-bottom:1px solid var(--line);
+    padding:34px 0 26px;
+  }
+  header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;gap:18px;justify-content:space-between}
+  h1{font-size:27px;margin:0;letter-spacing:-.02em;font-weight:700;white-space:nowrap}
+  .subtitle{color:var(--muted);font-size:14px;margin-top:6px}
+  .badge{
+    display:inline-block;font-size:12px;font-weight:600;color:var(--accent);
+    background:var(--accent-soft);border-radius:6px;padding:3px 10px;letter-spacing:.02em;
+  }
+
+  nav{
+    position:sticky;top:0;z-index:20;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  nav .wrap{display:flex;flex-wrap:wrap;gap:6px;padding:11px 20px}
+  nav a{
+    font-size:13px;font-weight:600;text-decoration:none;color:var(--muted);
+    padding:6px 12px;border-radius:7px;transition:all .15s;white-space:nowrap;
+  }
+  nav a:hover{color:var(--accent);background:var(--accent-soft)}
+
+  .toolbar{padding:20px 0 4px}
+  #q{
+    width:100%;padding:12px 15px;font-size:14px;
+    border:1px solid var(--line);border-radius:9px;background:var(--paper);
+    outline:none;transition:border .15s;
+  }
+  #q:focus{border-color:var(--accent)}
+  .hint{color:var(--muted);font-size:12px;margin:8px 2px 0}
+
+  section{padding:30px 0 6px;scroll-margin-top:64px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:4px}
+  .sec-num{
+    font-variant-numeric:tabular-nums;font-weight:700;color:var(--accent);
+    font-size:14px;letter-spacing:.04em;
+  }
+  h2{font-size:20px;margin:0;letter-spacing:-.01em;white-space:nowrap;flex-shrink:0}
+  .sec-desc{color:var(--muted);font-size:13.5px;margin:2px 0 18px 34px}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:11px;overflow:hidden;
+  }
+  .card.aice{border-color:#f0b429;box-shadow:0 0 0 1px #f0b42933}
+  .card-head{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    padding:11px 15px;border-bottom:1px solid var(--line);
+  }
+  .card.aice .card-head{background:#fffaf0}
+  .card-title{font-size:14px;font-weight:600}
+  .tag{font-size:11px;color:var(--muted);font-weight:500}
+  .tag.hot{color:#b7791f;font-weight:600}
+  pre{
+    margin:0;background:var(--code-bg);color:var(--code-ink);
+    padding:15px 16px;overflow-x:auto;
+    font-family:"SF Mono","JetBrains Mono","D2Coding",Consolas,monospace;
+    font-size:12.7px;line-height:1.65;
+  }
+  pre .k{color:var(--key)}
+  pre .s{color:var(--str)}
+  pre .c{color:var(--com);font-style:italic}
+  pre .f{color:var(--fn)}
+  pre .n{color:var(--num)}
+
+  footer{padding:40px 0 60px;color:var(--muted);font-size:12.5px;text-align:center}
+  .empty{display:none;text-align:center;color:var(--muted);padding:50px 0;font-size:14px}
+
+  @media(min-width:760px){.grid{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){h1{font-size:19px}header .wrap{gap:8px}}
+
+  @media print{
+    body{background:#fff}
+    nav,.toolbar{display:none}
+    .card,pre{break-inside:avoid}
+    .sec-head,.sec-desc,h2{break-after:avoid}
+    pre{background:#f4f5f7;color:#1a1d21;border-top:1px solid var(--line)}
+    pre .k{color:#0b5bb5}pre .s{color:#2e7d32}pre .c{color:#888}
+    pre .f{color:#b5651d}pre .n{color:#c2185b}
+    header,section{padding-top:14px}
+    .card{border-color:#ccc}
+    .card.aice{border-color:#d6a010}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div>
+      <span class="badge">필수 스니펫 50</span>
+      <h1 style="margin-top:10px">데이터 분석 파이썬 스니펫 50선</h1>
+    </div>
+    <div class="subtitle" style="text-align:right">
+      numpy · pandas · seaborn · sklearn · scipy · keras<br>
+      <span style="font-size:12px">노란 카드 = AICE 감점방지 · 빈출 포인트</span>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="wrap">
+    <a href="#numpy">1 · NumPy</a>
+    <a href="#pandas">2 · Pandas</a>
+    <a href="#prep">3 · 전처리</a>
+    <a href="#viz">4 · 시각화</a>
+    <a href="#model">5 · 모델링</a>
+    <a href="#metric">6 · 평가지표</a>
+    <a href="#stat">7 · 통계검정</a>
+    <a href="#keras">8 · Keras</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <div class="toolbar">
+    <input id="q" type="text" placeholder="검색 — 예: heatmap, Dropout, reset_index, roc_auc, Sequential …" autocomplete="off">
+    <div class="hint">키워드를 입력하면 해당 스니펫만 남는다. 카드 제목·코드·태그 전부 검색된다.</div>
+  </div>
+
+  <!-- ============ 1. NUMPY ============ -->
+  <section id="numpy">
+    <div class="sec-head"><span class="sec-num">01</span><h2>NumPy 핵심</h2></div>
+    <p class="sec-desc">배열 생성·집계·조건 처리. 시험에선 pandas 뒤에서 조용히 돌아간다.</p>
+    <div class="grid">
+
+      <div class="card" data-k="import numpy array 생성 arange linspace zeros">
+        <div class="card-head"><span class="card-title">배열 생성</span><span class="tag">numpy</span></div>
+<pre><span class="k">import</span> numpy <span class="k">as</span> np
+
+a = np.<span class="f">array</span>([<span class="n">1</span>,<span class="n">2</span>,<span class="n">3</span>])
+np.<span class="f">arange</span>(<span class="n">0</span>,<span class="n">10</span>,<span class="n">2</span>)      <span class="c"># 0 2 4 6 8</span>
+np.<span class="f">linspace</span>(<span class="n">0</span>,<span class="n">1</span>,<span class="n">5</span>)      <span class="c"># 0~1 5등분</span>
+np.<span class="f">zeros</span>((<span class="n">2</span>,<span class="n">3</span>)) ; np.<span class="f">ones</span>(<span class="n">4</span>)
+np.<span class="f">random</span>.<span class="f">seed</span>(<span class="n">42</span>)        <span class="c"># 재현성 고정</span></pre>
+      </div>
+
+      <div class="card" data-k="집계 mean std sum axis 통계">
+        <div class="card-head"><span class="card-title">집계 · 통계</span><span class="tag">numpy</span></div>
+<pre>a.<span class="f">mean</span>() ; a.<span class="f">std</span>() ; a.<span class="f">sum</span>()
+a.<span class="f">min</span>() ; a.<span class="f">max</span>() ; a.<span class="f">argmax</span>()
+np.<span class="f">median</span>(a) ; np.<span class="f">percentile</span>(a,<span class="n">25</span>)
+
+m.<span class="f">sum</span>(axis=<span class="n">0</span>)   <span class="c"># 열 방향(세로)</span>
+m.<span class="f">sum</span>(axis=<span class="n">1</span>)   <span class="c"># 행 방향(가로)</span></pre>
+      </div>
+
+      <div class="card" data-k="조건 where 불리언 인덱싱 clip log1p">
+        <div class="card-head"><span class="card-title">조건 처리</span><span class="tag">numpy</span></div>
+<pre>np.<span class="f">where</span>(a &gt; <span class="n">2</span>, <span class="s">'high'</span>, <span class="s">'low'</span>)
+a[a &gt; <span class="n">2</span>]                <span class="c"># 불리언 인덱싱</span>
+np.<span class="f">clip</span>(a, <span class="n">0</span>, <span class="n">5</span>)         <span class="c"># 0~5로 자르기</span>
+np.<span class="f">log1p</span>(a)             <span class="c"># log(1+x), 왜도 완화</span>
+np.<span class="f">unique</span>(a, return_counts=<span class="k">True</span>)</pre>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 2. PANDAS ============ -->
+  <section id="pandas">
+    <div class="sec-head"><span class="sec-num">02</span><h2>Pandas 핵심</h2></div>
+    <p class="sec-desc">불러오기·탐색·그룹연산. 실기 데이터는 여기서 90%가 끝난다.</p>
+    <div class="grid">
+
+      <div class="card" data-k="read_csv head info describe shape 불러오기 탐색">
+        <div class="card-head"><span class="card-title">로드 · 탐색</span><span class="tag">pandas</span></div>
+<pre><span class="k">import</span> pandas <span class="k">as</span> pd
+
+df = pd.<span class="f">read_csv</span>(<span class="s">'data.csv'</span>)
+df.<span class="f">head</span>() ; df.<span class="f">tail</span>(<span class="n">3</span>)
+df.<span class="f">info</span>() ; df.<span class="f">describe</span>()
+df.shape ; df.columns ; df.dtypes
+df[<span class="s">'col'</span>].<span class="f">value_counts</span>()</pre>
+      </div>
+
+      <div class="card" data-k="선택 loc iloc 필터 조건 slicing">
+        <div class="card-head"><span class="card-title">선택 · 필터</span><span class="tag">pandas</span></div>
+<pre>df[<span class="s">'a'</span>]           <span class="c"># 열 하나(Series)</span>
+df[[<span class="s">'a'</span>,<span class="s">'b'</span>]]     <span class="c"># 여러 열(DataFrame)</span>
+df.<span class="f">loc</span>[df[<span class="s">'a'</span>] &gt; <span class="n">10</span>]      <span class="c"># 조건 필터</span>
+df.<span class="f">loc</span>[<span class="n">0</span>:<span class="n">5</span>, <span class="s">'a'</span>:<span class="s">'c'</span>]     <span class="c"># 라벨 기반</span>
+df.<span class="f">iloc</span>[<span class="n">0</span>:<span class="n">5</span>, <span class="n">0</span>:<span class="n">3</span>]        <span class="c"># 위치 기반</span></pre>
+      </div>
+
+      <div class="card" data-k="groupby agg sort_values pivot 그룹 정렬 merge">
+        <div class="card-head"><span class="card-title">그룹 · 정렬 · 병합</span><span class="tag">pandas</span></div>
+<pre>df.<span class="f">groupby</span>(<span class="s">'cat'</span>)[<span class="s">'val'</span>].<span class="f">mean</span>()
+df.<span class="f">sort_values</span>(<span class="s">'val'</span>, ascending=<span class="k">False</span>)
+df.<span class="f">pivot_table</span>(index=<span class="s">'a'</span>,
+    columns=<span class="s">'b'</span>, values=<span class="s">'v'</span>, aggfunc=<span class="s">'mean'</span>)
+pd.<span class="f">merge</span>(df1, df2, on=<span class="s">'id'</span>, how=<span class="s">'left'</span>)</pre>
+      </div>
+
+      <div class="card" data-k="apply map 파생변수 새 컬럼 datetime">
+        <div class="card-head"><span class="card-title">파생 변수</span><span class="tag">pandas</span></div>
+<pre>df[<span class="s">'new'</span>] = df[<span class="s">'a'</span>] + df[<span class="s">'b'</span>]
+df[<span class="s">'lvl'</span>] = df[<span class="s">'a'</span>].<span class="f">apply</span>(
+    <span class="k">lambda</span> x: <span class="s">'H'</span> <span class="k">if</span> x&gt;<span class="n">5</span> <span class="k">else</span> <span class="s">'L'</span>)
+df[<span class="s">'grp'</span>] = df[<span class="s">'c'</span>].<span class="f">map</span>({<span class="s">'A'</span>:<span class="n">1</span>,<span class="s">'B'</span>:<span class="n">2</span>})
+
+df[<span class="s">'dt'</span>] = pd.<span class="f">to_datetime</span>(df[<span class="s">'dt'</span>])
+df[<span class="s">'year'</span>] = df[<span class="s">'dt'</span>].dt.year</pre>
+      </div>
+
+      <div class="card" data-k="concat 행 결합 열 결합 붙이기 axis">
+        <div class="card-head"><span class="card-title">행 · 열 결합</span><span class="tag">pandas</span></div>
+<pre>pd.<span class="f">concat</span>([df1, df2], axis=<span class="n">0</span>)  <span class="c"># 위아래(행)</span>
+pd.<span class="f">concat</span>([df1, df2], axis=<span class="n">1</span>)  <span class="c"># 좌우(열)</span>
+
+<span class="c"># merge=키 기준 / concat=단순 이어붙이기</span></pre>
+      </div>
+
+      <div class="card" data-k="중복 duplicated drop_duplicates 제거">
+        <div class="card-head"><span class="card-title">중복 처리</span><span class="tag">pandas</span></div>
+<pre>df.<span class="f">duplicated</span>().<span class="f">sum</span>()      <span class="c"># 중복 행 개수</span>
+df = df.<span class="f">drop_duplicates</span>()   <span class="c"># 중복 제거</span>
+
+<span class="c"># 특정 열 기준</span>
+df.<span class="f">drop_duplicates</span>(subset=[<span class="s">'id'</span>])</pre>
+      </div>
+
+      <div class="card" data-k="타입변환 astype 문자열 str lower strip category">
+        <div class="card-head"><span class="card-title">타입 변환 · 문자열</span><span class="tag">pandas</span></div>
+<pre>df[<span class="s">'a'</span>] = df[<span class="s">'a'</span>].<span class="f">astype</span>(<span class="k">int</span>)
+df[<span class="s">'c'</span>] = df[<span class="s">'c'</span>].<span class="f">astype</span>(<span class="s">'category'</span>)
+
+<span class="c"># 문자열 처리 (.str 접근자)</span>
+df[<span class="s">'name'</span>].<span class="f">str</span>.<span class="f">lower</span>()
+df[<span class="s">'name'</span>].<span class="f">str</span>.<span class="f">strip</span>()
+df[<span class="s">'name'</span>].<span class="f">str</span>.<span class="f">contains</span>(<span class="s">'kim'</span>)</pre>
+      </div>
+
+      <div class="card" data-k="crosstab 교차표 빈도표 범주 비율 normalize">
+        <div class="card-head"><span class="card-title">교차표 (crosstab)</span><span class="tag">pandas</span></div>
+<pre><span class="c"># 두 범주형의 빈도 교차표</span>
+pd.<span class="f">crosstab</span>(df[<span class="s">'a'</span>], df[<span class="s">'b'</span>])
+
+<span class="c"># 행 기준 비율로</span>
+pd.<span class="f">crosstab</span>(df[<span class="s">'a'</span>], df[<span class="s">'b'</span>],
+    normalize=<span class="s">'index'</span>)</pre>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 3. 전처리 ============ -->
+  <section id="prep">
+    <div class="sec-head"><span class="sec-num">03</span><h2>전처리</h2></div>
+    <p class="sec-desc">결측치·인코딩·스케일링·이상치·분할. AICE 배점의 30%가 여기 몰려 있다.</p>
+    <div class="grid">
+
+      <div class="card" data-k="결측치 isnull fillna dropna 중앙값 최빈값 missing">
+        <div class="card-head"><span class="card-title">결측치 처리</span><span class="tag">pandas</span></div>
+<pre>df.<span class="f">isnull</span>().<span class="f">sum</span>()          <span class="c"># 열별 결측 개수</span>
+
+<span class="c"># inplace 말고 재할당! (pandas 최신 안전)</span>
+df[<span class="s">'a'</span>] = df[<span class="s">'a'</span>].<span class="f">fillna</span>(
+    df[<span class="s">'a'</span>].<span class="f">median</span>())     <span class="c"># 수치→중앙값</span>
+df[<span class="s">'c'</span>] = df[<span class="s">'c'</span>].<span class="f">fillna</span>(
+    df[<span class="s">'c'</span>].<span class="f">mode</span>()[<span class="n">0</span>])   <span class="c"># 범주→최빈값</span>
+df = df.<span class="f">dropna</span>(subset=[<span class="s">'a'</span>])   <span class="c"># 행 삭제</span></pre>
+      </div>
+
+      <div class="card" data-k="인코딩 LabelEncoder get_dummies 원핫 OneHot 범주">
+        <div class="card-head"><span class="card-title">범주형 인코딩</span><span class="tag">sklearn</span></div>
+<pre><span class="c"># 라벨 인코딩 (순서형 / y값)</span>
+<span class="k">from</span> sklearn.preprocessing <span class="k">import</span> LabelEncoder
+le = <span class="f">LabelEncoder</span>()
+df[<span class="s">'c'</span>] = le.<span class="f">fit_transform</span>(df[<span class="s">'c'</span>])
+
+<span class="c"># 원-핫 인코딩 (명목형 / X값)</span>
+df = pd.<span class="f">get_dummies</span>(df, columns=[<span class="s">'c'</span>])</pre>
+      </div>
+
+      <div class="card" data-k="스케일링 StandardScaler MinMaxScaler 표준화 정규화">
+        <div class="card-head"><span class="card-title">스케일링</span><span class="tag">sklearn</span></div>
+<pre><span class="k">from</span> sklearn.preprocessing <span class="k">import</span> StandardScaler
+sc = <span class="f">StandardScaler</span>()          <span class="c"># 평균0 분산1</span>
+X_train = sc.<span class="f">fit_transform</span>(X_train)
+X_test  = sc.<span class="f">transform</span>(X_test)   <span class="c"># test는 transform만!</span>
+
+<span class="k">from</span> sklearn.preprocessing <span class="k">import</span> MinMaxScaler
+<span class="c"># MinMaxScaler → 0~1 범위로</span></pre>
+      </div>
+
+      <div class="card" data-k="이상치 IQR quantile 사분위 outlier reset_index">
+        <div class="card-head"><span class="card-title">이상치 (IQR)</span><span class="tag">pandas</span></div>
+<pre>Q1 = df[<span class="s">'a'</span>].<span class="f">quantile</span>(<span class="n">0.25</span>)
+Q3 = df[<span class="s">'a'</span>].<span class="f">quantile</span>(<span class="n">0.75</span>)
+IQR = Q3 - Q1
+low, high = Q1-<span class="n">1.5</span>*IQR, Q3+<span class="n">1.5</span>*IQR
+
+df = df[(df[<span class="s">'a'</span>]&gt;=low)&amp;(df[<span class="s">'a'</span>]&lt;=high)]
+df = df.<span class="f">reset_index</span>(drop=<span class="k">True</span>) <span class="c"># 삭제 후 필수!</span></pre>
+      </div>
+
+      <div class="card" data-k="train_test_split 데이터 분할 stratify">
+        <div class="card-head"><span class="card-title">데이터 분할</span><span class="tag">sklearn</span></div>
+<pre><span class="k">from</span> sklearn.model_selection <span class="k">import</span> train_test_split
+
+X_tr, X_val, y_tr, y_val = <span class="f">train_test_split</span>(
+    X, y,
+    test_size=<span class="n">0.2</span>,
+    stratify=y,          <span class="c"># 분류: 비율 유지</span>
+    random_state=<span class="n">42</span>)</pre>
+      </div>
+
+      <div class="card" data-k="SimpleImputer 결측 대체 사이킷런 impute strategy">
+        <div class="card-head"><span class="card-title">결측 대체 (SimpleImputer)</span><span class="tag">sklearn</span></div>
+<pre><span class="k">from</span> sklearn.impute <span class="k">import</span> SimpleImputer
+
+imp = <span class="f">SimpleImputer</span>(strategy=<span class="s">'median'</span>)
+df[[<span class="s">'a'</span>]] = imp.<span class="f">fit_transform</span>(df[[<span class="s">'a'</span>]])
+<span class="c"># strategy: mean / median / most_frequent</span></pre>
+      </div>
+
+      <div class="card" data-k="구간화 cut qcut 범주화 binning 등급 구간">
+        <div class="card-head"><span class="card-title">구간화 (cut · qcut)</span><span class="tag">pandas</span></div>
+<pre><span class="c"># 경계값 직접 지정</span>
+df[<span class="s">'bin'</span>] = pd.<span class="f">cut</span>(df[<span class="s">'age'</span>],
+    bins=[<span class="n">0</span>,<span class="n">30</span>,<span class="n">60</span>,<span class="n">100</span>],
+    labels=[<span class="s">'청년'</span>,<span class="s">'중년'</span>,<span class="s">'노년'</span>])
+
+<span class="c"># 동일 개수로 4등분(사분위)</span>
+df[<span class="s">'q'</span>] = pd.<span class="f">qcut</span>(df[<span class="s">'age'</span>], q=<span class="n">4</span>)</pre>
+      </div>
+
+      <div class="card" data-k="로그 변환 log1p sqrt 왜도 skew 정규화">
+        <div class="card-head"><span class="card-title">분포 변환 (왜도 완화)</span><span class="tag">numpy</span></div>
+<pre><span class="c"># 오른쪽으로 치우친 분포 완화</span>
+df[<span class="s">'log_x'</span>]  = np.<span class="f">log1p</span>(df[<span class="s">'x'</span>])   <span class="c"># log(1+x)</span>
+df[<span class="s">'sqrt_x'</span>] = np.<span class="f">sqrt</span>(df[<span class="s">'x'</span>])
+
+df[<span class="s">'x'</span>].<span class="f">skew</span>()   <span class="c"># 왜도 확인 (0에 가까울수록 대칭)</span></pre>
+      </div>
+
+      <div class="card" data-k="다중공선성 VIF variance_inflation_factor statsmodels 상관">
+        <div class="card-head"><span class="card-title">다중공선성 (VIF)</span><span class="tag">statsmodels</span></div>
+<pre><span class="k">from</span> statsmodels.stats.outliers_influence <span class="k">import</span> variance_inflation_factor
+
+X = df[[<span class="s">'x'</span>,<span class="s">'y'</span>,<span class="s">'z'</span>]]
+[<span class="f">variance_inflation_factor</span>(X.values, i)
+    <span class="k">for</span> i <span class="k">in</span> <span class="f">range</span>(X.shape[<span class="n">1</span>])]
+<span class="c"># VIF &gt; 10이면 다중공선성 의심</span></pre>
+      </div>
+
+      <div class="card aice" data-k="AICE 감점방지 전처리 순서 reset_index 원핫 순서 표준">
+        <div class="card-head"><span class="card-title">⚠ AICE 감점방지 표준 순서</span><span class="tag hot">빈출</span></div>
+<pre><span class="c"># AICE 채점 기준에 맞춘 고정 흐름</span>
+<span class="c"># ① 결측치 대체  →  ② 이상치 제거</span>
+<span class="c"># ③ reset_index(drop=True)</span>
+<span class="c"># ④ 문자 결측 대체 후 원-핫 인코딩</span>
+<span class="c"># ⑤ 스케일링 (fit은 train만!)</span>
+<span class="c"># 순서 어기면 뒤 문제까지 도미노 감점</span></pre>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 4. 시각화 ============ -->
+  <section id="viz">
+    <div class="sec-head"><span class="sec-num">04</span><h2>시각화 (EDA · 그래픽 출력)</h2></div>
+    <p class="sec-desc">AICE는 "그래픽 출력"이 채점 항목. seaborn 한 줄이면 대부분 끝난다.</p>
+    <div class="grid">
+
+      <div class="card" data-k="matplotlib 기본 한글폰트 koreanize figure title show rcParams">
+        <div class="card-head"><span class="card-title">기본 틀 · 한글 폰트</span><span class="tag">matplotlib</span></div>
+<pre><span class="k">import</span> matplotlib.pyplot <span class="k">as</span> plt
+<span class="k">import</span> seaborn <span class="k">as</span> sns
+
+<span class="c"># 코랩 한글 깨짐 방지 (설치 후 import)</span>
+!pip install koreanize-matplotlib
+<span class="k">import</span> koreanize_matplotlib
+
+plt.<span class="f">figure</span>(figsize=(<span class="n">8</span>,<span class="n">5</span>))
+plt.<span class="f">title</span>(<span class="s">'제목'</span>) ; plt.<span class="f">xlabel</span>(<span class="s">'X'</span>)
+plt.<span class="f">show</span>()</pre>
+      </div>
+
+      <div class="card" data-k="히스토그램 분포 histplot hist 수치형">
+        <div class="card-head"><span class="card-title">분포 (히스토그램)</span><span class="tag">seaborn</span></div>
+<pre><span class="c"># 수치형 한 변수의 분포 형태 확인</span>
+sns.<span class="f">histplot</span>(data=df, x=<span class="s">'age'</span>, bins=<span class="n">20</span>)
+
+<span class="c"># kde 곡선 겹치기</span>
+sns.<span class="f">histplot</span>(data=df, x=<span class="s">'age'</span>, kde=<span class="k">True</span>)
+plt.<span class="f">show</span>()</pre>
+      </div>
+
+      <div class="card" data-k="boxplot 박스플롯 이상치 그룹별 분포 중앙값">
+        <div class="card-head"><span class="card-title">그룹별 분포 (boxplot)</span><span class="tag">seaborn</span></div>
+<pre><span class="c"># 범주별 수치 분포 + 이상치 확인</span>
+sns.<span class="f">boxplot</span>(data=df, x=<span class="s">'origin'</span>, y=<span class="s">'mpg'</span>)
+plt.<span class="f">show</span>()
+
+<span class="c"># violinplot: 분포 밀도까지 함께</span>
+sns.<span class="f">violinplot</span>(data=df, x=<span class="s">'origin'</span>, y=<span class="s">'mpg'</span>)</pre>
+      </div>
+
+      <div class="card" data-k="countplot barplot 막대 범주 개수 평균 hue">
+        <div class="card-head"><span class="card-title">막대 (count · bar)</span><span class="tag">seaborn</span></div>
+<pre><span class="c"># 범주별 개수</span>
+sns.<span class="f">countplot</span>(data=df, x=<span class="s">'class'</span>, hue=<span class="s">'y'</span>)
+
+<span class="c"># 범주별 평균값 (y지정)</span>
+sns.<span class="f">barplot</span>(data=df, x=<span class="s">'membership'</span>,
+            y=<span class="s">'purchase'</span>)
+plt.<span class="f">show</span>()</pre>
+      </div>
+
+      <div class="card aice" data-k="상관관계 heatmap corr annot 히트맵 상관계수">
+        <div class="card-head"><span class="card-title">상관관계 히트맵</span><span class="tag hot">빈출</span></div>
+<pre><span class="c"># 수치형 변수 간 상관계수 → 색으로</span>
+corr = df.<span class="f">select_dtypes</span>(<span class="s">'number'</span>).<span class="f">corr</span>()
+
+sns.<span class="f">heatmap</span>(corr,
+    annot=<span class="k">True</span>,     <span class="c"># 숫자 표시</span>
+    fmt=<span class="s">'.2f'</span>,       <span class="c"># 소수 2자리</span>
+    cmap=<span class="s">'coolwarm'</span>)
+plt.<span class="f">show</span>()</pre>
+      </div>
+
+      <div class="card" data-k="결측치 시각화 heatmap isnull 산점도 scatterplot">
+        <div class="card-head"><span class="card-title">결측치 · 산점도</span><span class="tag">seaborn</span></div>
+<pre><span class="c"># 결측 위치를 색으로 (어디가 비었나)</span>
+sns.<span class="f">heatmap</span>(df.<span class="f">isnull</span>(), cbar=<span class="k">False</span>)
+
+<span class="c"># 두 수치 변수 관계</span>
+sns.<span class="f">scatterplot</span>(data=df, x=<span class="s">'a'</span>, y=<span class="s">'b'</span>,
+                hue=<span class="s">'group'</span>)
+plt.<span class="f">show</span>()</pre>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 5. 모델링 ============ -->
+  <section id="model">
+    <div class="sec-head"><span class="sec-num">05</span><h2>모델링</h2></div>
+    <p class="sec-desc">분류·회귀 학습→예측→제출. 문제 읽고 30초 안에 타이핑되게 손에 익혀라.</p>
+    <div class="grid">
+
+      <div class="card" data-k="RandomForest 분류 classifier fit predict 학습 proba">
+        <div class="card-head"><span class="card-title">분류 (RandomForest)</span><span class="tag">sklearn</span></div>
+<pre><span class="k">from</span> sklearn.ensemble <span class="k">import</span> RandomForestClassifier
+
+model = <span class="f">RandomForestClassifier</span>(
+    n_estimators=<span class="n">100</span>, random_state=<span class="n">42</span>)
+model.<span class="f">fit</span>(X_tr, y_tr)
+
+pred  = model.<span class="f">predict</span>(X_val)        <span class="c"># 클래스</span>
+proba = model.<span class="f">predict_proba</span>(X_val)[:,<span class="n">1</span>] <span class="c"># 확률</span></pre>
+      </div>
+
+      <div class="card" data-k="회귀 regressor RandomForest LinearRegression 예측">
+        <div class="card-head"><span class="card-title">회귀 (RandomForest)</span><span class="tag">sklearn</span></div>
+<pre><span class="k">from</span> sklearn.ensemble <span class="k">import</span> RandomForestRegressor
+
+model = <span class="f">RandomForestRegressor</span>(
+    n_estimators=<span class="n">100</span>, random_state=<span class="n">42</span>)
+model.<span class="f">fit</span>(X_tr, y_tr)
+pred = model.<span class="f">predict</span>(X_val)</pre>
+      </div>
+
+      <div class="card" data-k="알고리즘 LogisticRegression DecisionTree XGBoost KNN SVC import 교체">
+        <div class="card-head"><span class="card-title">다른 알고리즘 (import만 교체)</span><span class="tag">sklearn</span></div>
+<pre><span class="k">from</span> sklearn.linear_model <span class="k">import</span> LogisticRegression, LinearRegression
+<span class="k">from</span> sklearn.tree <span class="k">import</span> DecisionTreeClassifier
+<span class="k">from</span> sklearn.neighbors <span class="k">import</span> KNeighborsClassifier
+<span class="k">from</span> sklearn.svm <span class="k">import</span> SVC
+<span class="k">from</span> xgboost <span class="k">import</span> XGBClassifier
+<span class="c"># fit / predict 흐름은 전부 동일</span></pre>
+      </div>
+
+      <div class="card" data-k="제출 to_csv result submission 저장">
+        <div class="card-head"><span class="card-title">제출 파일 저장</span><span class="tag">빅분기 2유형</span></div>
+<pre>pred = model.<span class="f">predict</span>(X_test)
+
+pd.<span class="f">DataFrame</span>({
+    <span class="s">'pred'</span>: pred
+}).<span class="f">to_csv</span>(<span class="s">'result.csv'</span>, index=<span class="k">False</span>)</pre>
+      </div>
+
+      <div class="card" data-k="cross_val_score 교차검증 GridSearch 하이퍼파라미터">
+        <div class="card-head"><span class="card-title">교차검증 · 튜닝</span><span class="tag">sklearn</span></div>
+<pre><span class="k">from</span> sklearn.model_selection <span class="k">import</span> cross_val_score
+cross_val_score(model, X, y, cv=<span class="n">5</span>,
+                scoring=<span class="s">'accuracy'</span>).<span class="f">mean</span>()
+
+<span class="k">from</span> sklearn.model_selection <span class="k">import</span> GridSearchCV
+gs = <span class="f">GridSearchCV</span>(model,
+    {<span class="s">'n_estimators'</span>:[<span class="n">100</span>,<span class="n">200</span>]}, cv=<span class="n">3</span>)</pre>
+      </div>
+
+      <div class="card" data-k="변수 중요도 feature_importances 피처 중요도 순위">
+        <div class="card-head"><span class="card-title">변수 중요도</span><span class="tag">sklearn</span></div>
+<pre><span class="c"># 트리 계열 모델 학습 후</span>
+imp = pd.<span class="f">Series</span>(model.feature_importances_,
+    index=X_tr.columns)
+imp.<span class="f">sort_values</span>(ascending=<span class="k">False</span>)
+<span class="c"># 어떤 변수가 예측에 크게 기여했나</span></pre>
+      </div>
+
+      <div class="card" data-k="파이프라인 Pipeline 전처리 모델 연결 scaler">
+        <div class="card-head"><span class="card-title">파이프라인 (Pipeline)</span><span class="tag">sklearn</span></div>
+<pre><span class="k">from</span> sklearn.pipeline <span class="k">import</span> Pipeline
+<span class="k">from</span> sklearn.preprocessing <span class="k">import</span> StandardScaler
+<span class="k">from</span> sklearn.linear_model <span class="k">import</span> LogisticRegression
+
+pipe = <span class="f">Pipeline</span>([
+    (<span class="s">'scaler'</span>, <span class="f">StandardScaler</span>()),
+    (<span class="s">'clf'</span>, <span class="f">LogisticRegression</span>())])
+pipe.<span class="f">fit</span>(X_tr, y_tr) ; pipe.<span class="f">predict</span>(X_val)</pre>
+      </div>
+
+      <div class="card" data-k="보팅 앙상블 VotingClassifier soft hard 결합">
+        <div class="card-head"><span class="card-title">앙상블 (Voting)</span><span class="tag">sklearn</span></div>
+<pre><span class="k">from</span> sklearn.ensemble <span class="k">import</span> VotingClassifier
+
+vc = <span class="f">VotingClassifier</span>([
+    (<span class="s">'lr'</span>, <span class="f">LogisticRegression</span>()),
+    (<span class="s">'rf'</span>, <span class="f">RandomForestClassifier</span>())],
+    voting=<span class="s">'soft'</span>)   <span class="c"># soft=확률평균</span>
+vc.<span class="f">fit</span>(X_tr, y_tr)</pre>
+      </div>
+
+      <div class="card aice" data-k="AICE 튜닝 금지 기본값 시간 하이퍼파라미터">
+        <div class="card-head"><span class="card-title">⚠ AICE는 튜닝하지 마라</span><span class="tag hot">함정</span></div>
+<pre><span class="c"># AICE는 모델 성능이 아니라</span>
+<span class="c"># "코드를 아느냐"를 채점한다.</span>
+<span class="c"># GridSearchCV·세부 튜닝에</span>
+<span class="c"># 시간 쓰면 오히려 시간 부족.</span>
+<span class="c"># → 기본값으로 빠르게 완성 우선</span></pre>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 6. 평가지표 ============ -->
+  <section id="metric">
+    <div class="sec-head"><span class="sec-num">06</span><h2>평가지표</h2></div>
+    <p class="sec-desc">분류·회귀 지표. 문제에서 요구하는 지표를 정확히 골라 쓰는 게 핵심.</p>
+    <div class="grid">
+
+      <div class="card" data-k="분류 accuracy f1 precision recall roc_auc confusion">
+        <div class="card-head"><span class="card-title">분류 지표</span><span class="tag">sklearn.metrics</span></div>
+<pre><span class="k">from</span> sklearn.metrics <span class="k">import</span> (
+    accuracy_score, f1_score,
+    precision_score, recall_score,
+    roc_auc_score, confusion_matrix)
+
+<span class="f">accuracy_score</span>(y_val, pred)
+<span class="f">f1_score</span>(y_val, pred, average=<span class="s">'macro'</span>)
+<span class="f">roc_auc_score</span>(y_val, proba)   <span class="c"># 확률 입력!</span></pre>
+      </div>
+
+      <div class="card" data-k="회귀 rmse mae r2 mean_squared_error">
+        <div class="card-head"><span class="card-title">회귀 지표</span><span class="tag">sklearn.metrics</span></div>
+<pre><span class="k">from</span> sklearn.metrics <span class="k">import</span> (
+    mean_squared_error,
+    mean_absolute_error, r2_score)
+
+mse  = <span class="f">mean_squared_error</span>(y_val, pred)
+rmse = mse ** <span class="n">0.5</span>            <span class="c"># 루트 씌우기</span>
+<span class="f">mean_absolute_error</span>(y_val, pred)  <span class="c"># MAE</span>
+<span class="f">r2_score</span>(y_val, pred)            <span class="c"># 결정계수</span></pre>
+      </div>
+
+      <div class="card" data-k="혼동행렬 confusion matrix heatmap 시각화">
+        <div class="card-head"><span class="card-title">혼동행렬 시각화</span><span class="tag">metrics + sns</span></div>
+<pre>cm = <span class="f">confusion_matrix</span>(y_val, pred)
+sns.<span class="f">heatmap</span>(cm, annot=<span class="k">True</span>,
+            fmt=<span class="s">'d'</span>, cmap=<span class="s">'Blues'</span>)
+plt.<span class="f">show</span>()
+
+<span class="c"># 요약 리포트 한 방에</span>
+<span class="k">from</span> sklearn.metrics <span class="k">import</span> classification_report
+<span class="f">print</span>(<span class="f">classification_report</span>(y_val, pred))</pre>
+      </div>
+
+      <div class="card aice" data-k="지표 선택 가이드 average binary macro proba">
+        <div class="card-head"><span class="card-title">⚠ 헷갈릴 때</span><span class="tag hot">암기</span></div>
+<pre><span class="c"># roc_auc → predict_proba (확률)</span>
+<span class="c"># f1/acc  → predict       (클래스)</span>
+<span class="c"># 이진분류 f1 → average='binary'</span>
+<span class="c"># 다중분류 f1 → average='macro'</span>
+<span class="c"># RMSE 함수 없음 → mse**0.5</span></pre>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 7. 통계검정 ============ -->
+  <section id="stat">
+    <div class="sec-head"><span class="sec-num">07</span><h2>통계 검정</h2></div>
+    <p class="sec-desc">빅분기 실기 3유형 핵심. 가설 세우고 p값으로 판단 — p &lt; 0.05면 귀무가설 기각.</p>
+    <div class="grid">
+
+      <div class="card" data-k="정규성 검정 shapiro 정규분포 scipy stats">
+        <div class="card-head"><span class="card-title">정규성 검정</span><span class="tag">scipy.stats</span></div>
+<pre><span class="k">from</span> scipy <span class="k">import</span> stats
+
+stat, p = stats.<span class="f">shapiro</span>(df[<span class="s">'x'</span>])
+<span class="c"># p &gt; 0.05 → 정규분포 따름</span>
+<span class="c"># p ≤ 0.05 → 정규분포 아님</span></pre>
+      </div>
+
+      <div class="card" data-k="독립표본 t검정 ttest_ind 두 집단 평균 비교">
+        <div class="card-head"><span class="card-title">독립표본 t검정</span><span class="tag">scipy.stats</span></div>
+<pre><span class="c"># 서로 다른 두 집단의 평균 비교</span>
+a = df[df[<span class="s">'g'</span>]==<span class="s">'남'</span>][<span class="s">'x'</span>]
+b = df[df[<span class="s">'g'</span>]==<span class="s">'여'</span>][<span class="s">'x'</span>]
+t, p = stats.<span class="f">ttest_ind</span>(a, b)
+<span class="c"># p &lt; 0.05 → 두 집단 평균 차이 있음</span></pre>
+      </div>
+
+      <div class="card" data-k="대응표본 t검정 ttest_rel 전후 비교 paired">
+        <div class="card-head"><span class="card-title">대응표본 t검정</span><span class="tag">scipy.stats</span></div>
+<pre><span class="c"># 같은 대상의 전/후 비교 (before-after)</span>
+t, p = stats.<span class="f">ttest_rel</span>(
+    df[<span class="s">'before'</span>], df[<span class="s">'after'</span>])
+<span class="c"># p &lt; 0.05 → 전후 변화 유의미</span></pre>
+      </div>
+
+      <div class="card" data-k="분산분석 ANOVA f_oneway 일원배치 세 집단 이상">
+        <div class="card-head"><span class="card-title">일원배치 분산분석</span><span class="tag">scipy.stats</span></div>
+<pre><span class="c"># 3개 이상 집단의 평균 비교 (ANOVA)</span>
+groups = [df[df[<span class="s">'g'</span>]==k][<span class="s">'x'</span>]
+          <span class="k">for</span> k <span class="k">in</span> df[<span class="s">'g'</span>].<span class="f">unique</span>()]
+f, p = stats.<span class="f">f_oneway</span>(*groups)
+<span class="c"># p &lt; 0.05 → 집단 간 차이 있음</span></pre>
+      </div>
+
+      <div class="card" data-k="카이제곱 chi2_contingency 독립성 검정 범주 교차표">
+        <div class="card-head"><span class="card-title">카이제곱 독립성 검정</span><span class="tag">scipy.stats</span></div>
+<pre><span class="c"># 두 범주형 변수의 연관성</span>
+tab = pd.<span class="f">crosstab</span>(df[<span class="s">'a'</span>], df[<span class="s">'b'</span>])
+chi2, p, dof, exp = stats.<span class="f">chi2_contingency</span>(tab)
+<span class="c"># p &lt; 0.05 → 두 변수 연관 있음</span></pre>
+      </div>
+
+      <div class="card" data-k="상관분석 회귀분석 pearsonr OLS statsmodels 회귀계수">
+        <div class="card-head"><span class="card-title">상관 · 회귀분석</span><span class="tag">scipy · statsmodels</span></div>
+<pre><span class="c"># 상관계수 + 유의성</span>
+r, p = stats.<span class="f">pearsonr</span>(df[<span class="s">'x'</span>], df[<span class="s">'y'</span>])
+
+<span class="c"># 회귀분석 (계수·p값·R²)</span>
+<span class="k">import</span> statsmodels.api <span class="k">as</span> sm
+X = sm.<span class="f">add_constant</span>(df[[<span class="s">'x'</span>]])
+m = sm.<span class="f">OLS</span>(df[<span class="s">'y'</span>], X).<span class="f">fit</span>()
+<span class="f">print</span>(m.<span class="f">summary</span>())</pre>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 8. KERAS ============ -->
+  <section id="keras">
+    <div class="sec-head"><span class="sec-num">08</span><h2>Keras / TensorFlow</h2></div>
+    <p class="sec-desc">Sequential 뼈대. AICE는 이 구조를 그대로 요구한다 — 통째로 외워라.</p>
+    <div class="grid">
+
+      <div class="card" data-k="Sequential Dense Dropout 이진분류 sigmoid compile 딥러닝">
+        <div class="card-head"><span class="card-title">이진 분류 모델</span><span class="tag">keras</span></div>
+<pre><span class="k">from</span> tensorflow.keras.models <span class="k">import</span> Sequential
+<span class="k">from</span> tensorflow.keras.layers <span class="k">import</span> Dense, Dropout
+
+model = <span class="f">Sequential</span>([
+    <span class="f">Dense</span>(<span class="n">64</span>, activation=<span class="s">'relu'</span>,
+          input_shape=(X.shape[<span class="n">1</span>],)),
+    <span class="f">Dropout</span>(<span class="n">0.3</span>),          <span class="c"># 과적합 방지</span>
+    <span class="f">Dense</span>(<span class="n">32</span>, activation=<span class="s">'relu'</span>),
+    <span class="f">Dense</span>(<span class="n">1</span>,  activation=<span class="s">'sigmoid'</span>)])
+
+model.<span class="f">compile</span>(optimizer=<span class="s">'adam'</span>,
+    loss=<span class="s">'binary_crossentropy'</span>,
+    metrics=[<span class="s">'accuracy'</span>])</pre>
+      </div>
+
+      <div class="card aice" data-k="EarlyStopping ModelCheckpoint 조기종료 콜백 과적합 방지 patience">
+        <div class="card-head"><span class="card-title">⚠ 과적합 방지 콜백</span><span class="tag hot">단골</span></div>
+<pre><span class="k">from</span> tensorflow.keras.callbacks <span class="k">import</span> EarlyStopping
+es = <span class="f">EarlyStopping</span>(monitor=<span class="s">'val_loss'</span>,
+        patience=<span class="n">5</span>,
+        restore_best_weights=<span class="k">True</span>)
+
+hist = model.<span class="f">fit</span>(X_tr, y_tr,
+    validation_data=(X_val, y_val),
+    epochs=<span class="n">50</span>, batch_size=<span class="n">32</span>,
+    callbacks=[es])   <span class="c"># Dropout+ES 세트로 암기</span></pre>
+      </div>
+
+      <div class="card" data-k="예측 평가 predict evaluate 임계값 astype">
+        <div class="card-head"><span class="card-title">예측 · 평가</span><span class="tag">keras</span></div>
+<pre>loss, acc = model.<span class="f">evaluate</span>(X_val, y_val)
+
+proba = model.<span class="f">predict</span>(X_test)       <span class="c"># 확률</span>
+pred  = (proba &gt; <span class="n">0.5</span>).<span class="f">astype</span>(<span class="k">int</span>) <span class="c"># 클래스</span></pre>
+      </div>
+
+      <div class="card aice" data-k="다중분류 회귀 softmax categorical sparse 출력층 loss 손실함수">
+        <div class="card-head"><span class="card-title">⚠ 출력층 · loss 3종</span><span class="tag hot">암기</span></div>
+<pre><span class="c"># 이진분류</span>
+Dense(<span class="n">1</span>,<span class="s">'sigmoid'</span>) + binary_crossentropy
+
+<span class="c"># 다중분류 (라벨이 정수 0,1,2…)</span>
+Dense(N,<span class="s">'softmax'</span>) + sparse_categorical_crossentropy
+
+<span class="c"># 회귀</span>
+Dense(<span class="n">1</span>)          + <span class="s">'mse'</span></pre>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="empty" id="empty">검색 결과가 없다. 다른 키워드로 시도해봐.</div>
+
+</div>
+
+<footer>
+  데이터 분석 파이썬 스니펫 · 스터디 배포용 암기 노트 —
+  <span style="opacity:.7">노란 카드는 AICE 감점방지 포인트 · Ctrl+P 로 인쇄하면 카드 단위로 나온다</span>
+</footer>
+
+<script>
+  const q = document.getElementById('q');
+  const cards = [...document.querySelectorAll('.card')];
+  const sections = [...document.querySelectorAll('section')];
+  const empty = document.getElementById('empty');
+
+  q.addEventListener('input', () => {
+    const t = q.value.trim().toLowerCase();
+    let shown = 0;
+    cards.forEach(c => {
+      const hay = (c.dataset.k + ' ' + c.textContent).toLowerCase();
+      const ok = !t || hay.includes(t);
+      c.style.display = ok ? '' : 'none';
+      if (ok) shown++;
+    });
+    sections.forEach(s => {
+      const any = [...s.querySelectorAll('.card')].some(c => c.style.display !== 'none');
+      s.style.display = any ? '' : 'none';
+    });
+    empty.style.display = shown ? 'none' : 'block';
+  });
+</script>
+
+</body>
+</html>
